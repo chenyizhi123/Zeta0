@@ -1,0 +1,194 @@
+{
+  "format": "zeta0.reviewed_runtime_benchmark.v1",
+  "date": "2026-12-01",
+  "scope": "Full-model initialization performance; same-container HTTP loopback on Inspire",
+  "source": {
+    "repository": "https://github.com/chenyizhi123/Zeta0",
+    "commit": "a443862f43b864b31aec4739833a5eb0c0929d06",
+    "verified_src_files": 116,
+    "all_verified_src_files_match_measured_snapshot": true,
+    "verified_src_audit_sha256": "285c8f9c6fb225b3c88572f5fe511155232debe66d2802ce72f15fbd845e8f0c",
+    "native_gr00t_revision": "3b49067943eb1ab2eb2203b93d461c4390c78da3"
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_count": 1,
+    "memory_variant": "48 GB",
+    "torch_visible_memory_mib": 48510.0625,
+    "cpu_allocation": 10,
+    "host_memory_gib": 100,
+    "driver": "595.71.05"
+  },
+  "environment": {
+    "python": "3.10.18",
+    "torch": "2.7.0+cu126",
+    "torch_cuda": "12.6",
+    "packages": {
+      "transformers": "4.57.3",
+      "diffusers": "0.35.1",
+      "numpy": "1.26.4",
+      "safetensors": "0.6.2"
+    },
+    "precision": "Deployment-default parameter dtypes with BF16 autocast",
+    "compiled": false,
+    "quantized": false,
+    "omp_num_threads": 1,
+    "mkl_num_threads": 1
+  },
+  "model": {
+    "host_architecture": "gr00t_n1d7",
+    "parameter_count": 3215260228,
+    "pretrained_components": "Native N1.7 VLM, DiT and VL preprocessing",
+    "newly_initialized_components": [
+      "history_state_adapter",
+      "history_encoder",
+      "latent_transition",
+      "future_projection",
+      "future_position",
+      "state_encoder",
+      "action_encoder",
+      "action_decoder"
+    ],
+    "training_updates": 0,
+    "initialization_seed": 0,
+    "weights_payload_sha256": "02b29056896b6cb731b0a2862cf480faf72e6a5e07622fac76081a8ac96ade62",
+    "weights_hash_kind": "Ordered named parameter/buffer payload, including dtype and shape; not a checkpoint-file hash",
+    "action_horizon": 40,
+    "action_hz": 30,
+    "solver": "Euler",
+    "solver_steps": 4,
+    "state_history_count": 1,
+    "state_dim": 41,
+    "action_dim": 76,
+    "configured_rtc_prefix_capacity": 15,
+    "trained_rtc_prefix_capacity": null,
+    "latent_prediction_space": "raw"
+  },
+  "input": {
+    "dataset": "SII-yizhi/zeta0-real-dataset",
+    "task_archive": "real/place_chair.zip",
+    "state_parquet": "place_chair/data/chunk-000/file-000.parquet",
+    "state_row": 0,
+    "video_frame": 0,
+    "cameras": 3,
+    "image_geometry": [
+      640,
+      480
+    ],
+    "jpeg_quality": 90,
+    "fixed_snapshot_repeated": true,
+    "camera_provenance": {
+      "observation.images.ego_view": {
+        "member": "place_chair/videos/observation.images.ego_view/chunk-000/file-000.mp4",
+        "crc32": 860464117,
+        "video_bytes": 105684450,
+        "jpeg_bytes": 35023,
+        "jpeg_sha256": "4ce8ef6f0e68014023638c0cd9fd4bd1d8aeb64bdd89f22e3c7cd1f9f36dba2f"
+      },
+      "observation.images.left_wrist": {
+        "member": "place_chair/videos/observation.images.left_wrist/chunk-000/file-000.mp4",
+        "crc32": 2512379671,
+        "video_bytes": 64226527,
+        "jpeg_bytes": 28059,
+        "jpeg_sha256": "5c00e6b0e098c3a7f8771dc30dd5941518f3cd8cf804acbf9cfaaff2f7018e87"
+      },
+      "observation.images.right_wrist": {
+        "member": "place_chair/videos/observation.images.right_wrist/chunk-000/file-000.mp4",
+        "crc32": 513635203,
+        "video_bytes": 69966897,
+        "jpeg_bytes": 32675,
+        "jpeg_sha256": "d720192641c66c7b19739919b7854c9c32f8405d7c09ba988a11eacedae2a5f6"
+      }
+    }
+  },
+  "protocol": {
+    "transport": "HTTP over 127.0.0.1 within one container",
+    "batch_size": 1,
+    "concurrency": 1,
+    "warmup_per_case": 20,
+    "untimed_bootstrap_per_case": 1,
+    "measured_per_case": 200,
+    "prefix_cases": [
+      0,
+      15
+    ],
+    "model_timing": "CUDA-synchronized wall-clock around PredictiveWorldPolicy.sample: VLM, H, F and native action expert",
+    "runtime_timing": "Image decode, processor, device transfer, model sample and CPU action return",
+    "http_timing": "Client JSON serialization through full HTTP response read and JSON decode",
+    "percentiles": "Linear interpolation at (N-1)*p; independently checked with Python statistics inclusive quantiles"
+  },
+  "cases": [
+    {
+      "prefix_steps": 0,
+      "samples": 200,
+      "model_ms": {
+        "p50": 183.11806861311197,
+        "p95": 201.5247612260282,
+        "min": 178.18684875965118,
+        "max": 242.69520863890648
+      },
+      "runtime_infer_ms": {
+        "p50": 214.2870146781206,
+        "p95": 232.43773523718122,
+        "min": 207.46224746108055,
+        "max": 277.6379771530628
+      },
+      "service_rtt_ms": {
+        "p50": 220.15590406954288,
+        "p95": 239.4951938651502,
+        "min": 212.45171502232552,
+        "max": 283.1069063395262
+      },
+      "peak_allocated_mib": 12352.01171875,
+      "peak_reserved_mib": 12576.0
+    },
+    {
+      "prefix_steps": 15,
+      "samples": 200,
+      "model_ms": {
+        "p50": 189.79897815734148,
+        "p95": 214.01564087718728,
+        "min": 182.6584618538618,
+        "max": 239.59802836179733
+      },
+      "runtime_infer_ms": {
+        "p50": 222.522116266191,
+        "p95": 246.95990635082129,
+        "min": 212.9171285778284,
+        "max": 274.7393287718296
+      },
+      "service_rtt_ms": {
+        "p50": 229.55270111560822,
+        "p95": 254.21168608590963,
+        "min": 219.65337917208672,
+        "max": 281.8880546838045
+      },
+      "peak_allocated_mib": 12358.27099609375,
+      "peak_reserved_mib": 12576.0
+    }
+  ],
+  "peak_memory": {
+    "torch_allocated_mib": 12358.27099609375,
+    "torch_reserved_mib": 12576.0,
+    "process_sampled_peak_mib": 13044.0,
+    "process_sampling_interval_ms": 100,
+    "process_samples": 2360,
+    "process_window": "Initialization, warmups and local HTTP cases; conservative cutoff at 2026-12-01T05:26:29Z"
+  },
+  "validation": {
+    "measured_requests": 400,
+    "percentiles_verified": true,
+    "every_request_checked_finite_40x76_output": true,
+    "every_rtc15_request_checked_prefix_preservation": true
+  },
+  "backing_evidence": {
+    "external_reviewed_bundle_sha256": "f214f33b04fc6837a7481f625cffb4e34f8f9d769cf50ff90fa9ab0df662b11b",
+    "loopback_samples_jsonl_sha256": "37a9a09e1f8070755d5ddecef3cde955c05fd778395c017768168208f7649528",
+    "loopback_summary_json_sha256": "48566b949885d69801c4dcd34231b50a7b275441eed8b866fc312255ae99f6b1",
+    "initialization_harness_sha256": "c8b5cfb344a1159a143b6cb2e5b6ed6f6cfad367542e2fef1b33f2b388f2f3f3",
+    "server_harness_sha256": "488e5439004b22d885d52a3742a809c921671dbe084b3c66298374219beef9b9",
+    "client_harness_sha256": "68da4c6431a890f1295d323830c705c835fea40d723642ae17b12d5c5b29a6cc",
+    "policy": "Raw run artifacts and machine-specific execution harness remain outside the source repository."
+  },
+  "interpretation": "Runtime performance of an initialization profile. It does not establish fine-tuned policy quality, physical robot closed-loop performance, or equivalence to the historical README latency/memory row. RTC15 is the explicit setting for this run, not a claim about training coverage or the measured source commit CLI default."
+}

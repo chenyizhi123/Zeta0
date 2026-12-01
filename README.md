@@ -103,6 +103,17 @@ Autonomous closed-loop rollouts on a physical **Unitree G1 + GEAR-SONIC WBC + Br
 | **29-Joint Body Forecast (+0.6 s RMSE)** | 9.36° (hold) | **4.53°** | **−51.6%** | Wins in 83.5% of 526 windows (legs: 5.23° vs 12.54°) |
 | **Closed-Loop Latency (RTX 4090 / H200)** | — | **212 ms** | **6.3 GiB** | Single deterministic forecast per chunk (H200 `torch.compile` S1.5+S1: **105.9 ms / 1.82 GiB**) |
 
+### GR00T N1.7 runtime benchmark (single RTX 4090)
+
+| Full-model initialization profile · same-container HTTP | P50 | P95 |
+| :--- | ---: | ---: |
+| Model inference (`S2 + S1.5 + S1`) | **189.8 ms** | **214.0 ms** |
+| Local HTTP request–response | **229.6 ms** | **254.2 ms** |
+
+Peak VRAM: **12.07 GiB allocated**; **12.74 GiB process peak** sampled every 100 ms. Tested on the **48 GB RTX 4090 variant**, batch 1, eager BF16 autocast, three recorded 640×480 cameras, state41/action76, 40 steps at 30 Hz, four Euler steps and configured RTC prefix15; 20 warmups and 200 measured requests per case.
+
+**Weight state:** native N1.7 pretrained weights with newly initialized Zeta history/predictor, future-conditioning and real-embodiment adapters (zero training updates). This measures full-runtime performance; the historical paper row above and the S1.5+S1 microbenchmark retain their separate scopes. [Protocol and reviewed evidence](docs/benchmarks/gr00t_n1d7_rtx4090_loopback_20261201.md).
+
 ---
 
 ## Method & Layered Architecture (`System 2 → 1.5 → 1 → 0`)
