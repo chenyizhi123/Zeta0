@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark deploy-only Zeta-0 foresight + action expert latency (eager vs torch.compile).
+"""Benchmark deploy-only Zeta-0 foresight + action expert latency (eager, torch.compile, or duort).
 
 Measures the causal System 1.5 + System 1 chain (``PredictiveHistoryEncoder`` +
 ``TemporalLatentTransition`` + ``TemporalNativeActionExpert``) on CPU or CUDA
@@ -59,11 +59,19 @@ def benchmark(
     warmup: int = 2,
     iterations: int = 8,
     use_compile: bool = False,
+    backend: str | None = None,
 ) -> dict:
+    if use_compile and backend not in (None, "compile"):
+        raise ValueError(f"Cannot combine --compile with --backend {backend!r}")
+    effective_backend = backend or ("compile" if use_compile else "eager")
+    if effective_backend not in ("eager", "compile", "duort"):
+        raise ValueError(f"Unsupported benchmark backend: {effective_backend!r}")
     spec = PRESETS[preset]
     target_device = torch.device(device)
     if target_device.type == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but unavailable")
+    if effective_backend == "duort" and target_device.type != "cuda":
+        raise ValueError("DuoRT benchmark backend requires --device cuda")
 
     protocols = {
         "bench": {
@@ -119,7 +127,7 @@ def benchmark(
         num_heads=spec["expert_heads"],
         ff_dim=spec["expert_dim"] * 4,
     )
-    if use_compile:
+    if effective_backend == "compile":
         history = torch.compile(history)
         transition = torch.compile(transition)
 
@@ -146,43 +154,78 @@ def benchmark(
     )
     noise = torch.randn(1, spec["horizon"], spec["action_dim"], device=target_device)
 
-    for _ in range(warmup):
-        policy.sample(observed, action_noise=noise)
-    if target_device.type == "cuda":
-        torch.cuda.synchronize(target_device)
-        torch.cuda.reset_peak_memory_stats(target_device)
+    runner = policy
+    equivalence = None
+    duort_ctx = None
+    if effective_backend == "duort":
+        from psi.deploy.duort_runtime import DuoRTPolicyRunner
 
-    totals_ms = []
-    stage_samples: dict[str, list[float]] = {}
-    for _ in range(iterations):
-        timings: dict[str, float] = {}
-        started = time.perf_counter()
-        policy.sample(observed, action_noise=noise, stage_timings=timings)
+        ref_out = policy.sample(observed, action_noise=noise).float()
+        duort_ctx = DuoRTPolicyRunner(
+            policy,
+            device=target_device,
+            mode="sync",
+            max_context_len=spec["context_len"],
+        )
+        runner = duort_ctx
+        duort_out = runner.sample(observed, action_noise=noise).float()
+        diff = (duort_out - ref_out).abs()
+        cos = float(
+            torch.nn.functional.cosine_similarity(
+                duort_out.flatten(), ref_out.flatten(), dim=0
+            ).item()
+        )
+        equivalence = {
+            "max_abs_diff": round(float(diff.max().item()), 6),
+            "mean_abs_diff": round(float(diff.mean().item()), 6),
+            "cosine_similarity": round(cos, 8),
+        }
+
+    try:
+        for _ in range(warmup):
+            runner.sample(observed, action_noise=noise)
         if target_device.type == "cuda":
             torch.cuda.synchronize(target_device)
-        totals_ms.append((time.perf_counter() - started) * 1000.0)
-        for key, value in timings.items():
-            stage_samples.setdefault(key, []).append(value * 1000.0)
+            torch.cuda.reset_peak_memory_stats(target_device)
 
-    arr = np.asarray(totals_ms, dtype=np.float64)
-    return {
-        "format": "zeta0.inference_benchmark.v1",
-        "preset": preset,
-        "device": device,
-        "compiled": use_compile,
-        "iterations": iterations,
-        "latency_ms": {
-            "mean": round(float(arr.mean()), 3),
-            "p50": round(float(np.percentile(arr, 50)), 3),
-            "p95": round(float(np.percentile(arr, 95)), 3),
-        },
-        "stages_mean_ms": {k: round(float(np.mean(v)), 3) for k, v in sorted(stage_samples.items())},
-        "peak_cuda_mib": (
-            round(torch.cuda.max_memory_allocated(target_device) / (1024 ** 2), 2)
-            if target_device.type == "cuda"
-            else None
-        ),
-    }
+        totals_ms = []
+        stage_samples: dict[str, list[float]] = {}
+        for _ in range(iterations):
+            timings: dict[str, float] = {}
+            started = time.perf_counter()
+            runner.sample(observed, action_noise=noise, stage_timings=timings)
+            if target_device.type == "cuda":
+                torch.cuda.synchronize(target_device)
+            totals_ms.append((time.perf_counter() - started) * 1000.0)
+            for key, value in timings.items():
+                stage_samples.setdefault(key, []).append(value * 1000.0)
+
+        arr = np.asarray(totals_ms, dtype=np.float64)
+        result = {
+            "format": "zeta0.inference_benchmark.v1",
+            "preset": preset,
+            "device": device,
+            "backend": effective_backend,
+            "compiled": effective_backend in ("compile", "duort"),
+            "iterations": iterations,
+            "latency_ms": {
+                "mean": round(float(arr.mean()), 3),
+                "p50": round(float(np.percentile(arr, 50)), 3),
+                "p95": round(float(np.percentile(arr, 95)), 3),
+            },
+            "stages_mean_ms": {k: round(float(np.mean(v)), 3) for k, v in sorted(stage_samples.items())},
+            "peak_cuda_mib": (
+                round(torch.cuda.max_memory_allocated(target_device) / (1024 ** 2), 2)
+                if target_device.type == "cuda"
+                else None
+            ),
+        }
+        if equivalence is not None:
+            result["equivalence_vs_eager"] = equivalence
+        return result
+    finally:
+        if duort_ctx is not None:
+            duort_ctx.close()
 
 
 def main() -> None:
@@ -192,6 +235,7 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--iterations", type=int, default=6)
     parser.add_argument("--compile", action="store_true")
+    parser.add_argument("--backend", choices=["eager", "compile", "duort"], default=None)
     args = parser.parse_args()
     print(
         json.dumps(
@@ -201,6 +245,7 @@ def main() -> None:
                 warmup=args.warmup,
                 iterations=args.iterations,
                 use_compile=args.compile,
+                backend=args.backend,
             ),
             indent=2,
         )

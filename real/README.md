@@ -18,5 +18,8 @@ The robot/controller source and hardware assets are external dependencies.
 | `patches/` | Versioned external-controller protocol patch and provenance |
 
 For live control, use the execution option with a compatible controller and
-reference acknowledgements. Teleoperation, data collection and historical task
-deployment use the separate [G1 stack](g1/README.md).
+reference acknowledgements. When the optional `duort` package is installed on
+the policy GPU host, `serve_place_doll_sonic.py` accepts `--backend duort`
+(`--duort-mode sync` for per-request fresh `S2 + S1.5 + S1` execution or
+`--duort-mode async` for dual-rate background `S2` refresh). Teleoperation, data
+collection and historical task deployment use the separate [G1 stack](g1/README.md).

@@ -19,7 +19,7 @@ See [the current method](../predictive_world.md).
 | Checkpoints and explicit transfer | `checkpoint.py`, `initialization.py` in the same directory |
 | Safe distributed optimizer updates | `engine.py`, `training.py` in the same directory |
 | Training orchestration | `scripts/train/predictive_world/train.py` |
-| Deployment and RTC | `src/psi/deploy/predictive_world_history.py`, `predictive_world_service.py` |
+| Deployment and RTC | `src/psi/deploy/predictive_world_history.py`, `predictive_world_service.py`, `duort_runtime.py` |
 | Real observation/action protocols | `src/psi/real_observation_contract.py`, `src/psi/sonic_actions.py` |
 | Robot transport and client | `src/psi/deploy/real_sonic_*.py` |
 
