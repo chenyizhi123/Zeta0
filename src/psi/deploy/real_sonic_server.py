@@ -14,7 +14,7 @@ LOG = logging.getLogger(__name__)
 
 
 class InferenceService:
-    def __init__(self, infer, manifest, seed=0, *, rtc_max_prefix_steps=LEGACY_RTC_PREFIX, observation_contract=None):
+    def __init__(self, infer, manifest, seed=0, *, rtc_max_prefix_steps=LEGACY_RTC_PREFIX, observation_contract=None, on_reset=None):
         from psi.real_observation_contract import validate_deployment_observation_contract
         if type(rtc_max_prefix_steps) is not int or not 0 <= rtc_max_prefix_steps <= MAX_RTC_PREFIX:
             raise ValueError("Unsupported real-SONIC RTC prefix capacity")
@@ -22,6 +22,7 @@ class InferenceService:
         self.infer = infer
         self.manifest = manifest
         self.seed = seed
+        self.on_reset = on_reset
         self.lock = threading.Lock()
         self.session = None
         self.last_seq = -1
@@ -57,6 +58,8 @@ class InferenceService:
             raise ValueError("session_id must be a nonempty string of at most 128 characters")
         with self.lock:
             self.session, self.last_seq = session, -1
+            if self.on_reset is not None:
+                self.on_reset()
         return dict(format=FORMAT, session_id=session)
 
     def predict(self, request):
@@ -137,24 +140,46 @@ def main():
     parser.add_argument("--port", type=int, default=8014)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--backend", choices=("eager", "duort"), default="eager",
+                        help="Inference execution backend (default: eager; optional: duort)")
+    parser.add_argument("--duort-mode", choices=("sync", "async"), default="sync",
+                        help="DuoRT Slow/Fast coupling mode: sync (fresh S2 per request) or async (dual-rate background S2)")
+    parser.add_argument("--duort-max-context-len", type=int, default=512,
+                        help="Static padded Qwen token capacity when --backend duort is selected")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     from psi.deploy.real_sonic_runtime import ResearchInferenceRuntime
     runtime = ResearchInferenceRuntime(args.weights_dir)
+    manifest = runtime.read_json("inference_manifest.json")
     policy, processor = runtime.build_policy(args.qwen_model, device=args.device, gr00t_model=args.gr00t_model)
+    duort_runner = None
+    if args.backend == "duort":
+        from psi.deploy.duort_runtime import DuoRTPolicyRunner
+        action_hz = float(manifest["temporal_abi"]["action_hz"])
+        duort_runner = DuoRTPolicyRunner(
+            policy,
+            device=args.device,
+            mode=args.duort_mode,
+            max_context_len=args.duort_max_context_len,
+            action_hz=action_hz,
+        )
+        policy = duort_runner
     service = InferenceService(lambda request, seed: runtime.infer_request(policy, processor, request, seed=seed),
-                               runtime.read_json("inference_manifest.json"), seed=args.seed,
+                               manifest, seed=args.seed,
                                rtc_max_prefix_steps=runtime.rtc_max_prefix_steps,
-                               observation_contract=runtime.observation_contract)
+                               observation_contract=runtime.observation_contract,
+                               on_reset=None if duort_runner is None else duort_runner.reset)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(service))
     server.daemon_threads = True
-    LOG.info("Ready at %s:%s; recorded q29+hand12 / motion64+hand12", args.host, args.port)
+    LOG.info("Ready at %s:%s (backend=%s); recorded q29+hand12 / motion64+hand12", args.host, args.port, args.backend)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         server.server_close()
+        if duort_runner is not None:
+            duort_runner.close()
 
 
 if __name__ == "__main__":
