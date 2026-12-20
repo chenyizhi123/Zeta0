@@ -2,14 +2,14 @@
 
 Zeta0 focuses on turning **hierarchical / dual-system VLA policies** (System 2 VLM + System 1 flow-matching action expert) into **World Action Models (WAM)** with joint scene-and-body foresight for whole-body humanoid control.
 
-## Completed (v0.2.0)
+## Completed (v0.2.x)
 
 - [x] Shared scene-and-body foresight core (`E/EMA`, `D`, `H`, `F` prior/world, Dual-Response Transfer `L_resp`, causal `PredictiveWorldPolicy`).
 - [x] Layered VLA Host Registry (`zeta_native` Ψ₀ + `gr00t_n1d7` GR00T N1.7) unified across training, export, and G1 deployment.
 - [x] Public `zeta0` Python SDK facade with backward-compatible `psi` checkpoint contracts.
 - [x] `zeta` CLI end-to-end operations (`doctor`, `init`, `data pull/inspect`, `bundle inspect`, `logs summarize`, `visualize`, `workflow`).
 - [x] Full-algorithm CPU quickstart with automatic foresight preview plotting + `zeta visualize` (PNG/HTML + optional Rerun 3D).
-- [x] Standalone no-private-weights real-robot training (`scratch` & `gr00t_n1d7`), hardware-free G1 mock client, Dockerfiles, and slimmed hardware asset distribution.
+- [x] Standalone no-private-weights real-robot training (`scratch` & `gr00t_n1d7`), hardware-free G1 mock client, Dockerfiles, and versioned hardware asset distribution.
 
 ## Next (v0.3.x)
 

@@ -4,7 +4,7 @@ Use the `predictive_world` route for Zeta-0. Reusable computation belongs in
 `src/psi`; launchers configure resources and call the single training loop at
 `scripts/train/predictive_world/train.py`.
 
-Read [AGENTS.md](AGENTS.md), [architecture](docs/maintenance/ARCHITECTURE.md)
+Read [architecture](docs/maintenance/ARCHITECTURE.md)
 and [research contracts](docs/maintenance/RESEARCH_CONTRACTS.md) for cross-module
 changes. Preserve the semantics and identities of supported experiments.
 

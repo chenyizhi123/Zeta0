@@ -1,6 +1,6 @@
 [project]
 name = "zeta0-humanoid"
-version = "0.2.0"
+version = "0.2.1"
 description = "Zeta0: World Action Models with joint scene and body foresight for humanoid control"
 readme = "README.md"
 license = "Apache-2.0"

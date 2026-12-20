@@ -2,10 +2,14 @@ cff-version: 1.2.0
 type: software
 message: "If you use Zeta0 in your research or robot stack, please cite the paper and preserve upstream attribution."
 title: "Zeta0: A Framework for World Action Models with Joint Scene and Body Foresight in Humanoid Control"
-version: 0.2.0
-date-released: "2026-11-23"
+version: 0.2.1
+date-released: "2026-12-20"
 url: "https://chenyizhi123.github.io/zeta0-project/"
 repository-code: "https://github.com/chenyizhi123/Zeta0"
+identifiers:
+  - type: other
+    value: "arXiv:2611.29277"
+    description: "arXiv preprint"
 license: Apache-2.0
 authors:
   - family-names: Chen
@@ -56,8 +60,8 @@ preferred-citation:
   type: article
   title: "ζ₀: A Framework for World Action Models with Joint Scene and Body Foresight in Humanoid Control"
   year: 2026
-  journal: "arXiv preprint"
-  url: "https://chenyizhi123.github.io/zeta0-project/"
+  journal: "arXiv preprint arXiv:2611.29277"
+  url: "https://arxiv.org/abs/2611.29277"
   authors:
     - family-names: Chen
       given-names: Yizhi

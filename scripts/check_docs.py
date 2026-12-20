@@ -27,7 +27,6 @@ ENTRY_DOCS = (
     "README.md",
     "docs/README.md",
     "docs/reproducibility.md",
-    "AGENTS.md",
     "CONTRIBUTING.md",
     "THIRD_PARTY_NOTICES.md",
     "SECURITY.md",

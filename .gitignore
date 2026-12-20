@@ -40,21 +40,18 @@ _lerobot_build
 *.pkl
 .deepspeed_env
 *.bak
+# Editor & local tool directories
 .vscode/
 .direnv/
-# Dependency contents must be deliberately pinned and reviewed; do not hide the
-# entire third_party tree from maintainers.
+.pytest_cache/
+.ruff_cache/
+
+# External/local assets & credentials
 props/
 textures/
 test.py
 *.npy
 unitree_sdk2_python
-.claude/
-
-# Zeta0-Humanoid local-only material. These rules are not a publication/security audit.
-.codex/
-.pytest_cache/
-.ruff_cache/
 .env.*
 !.env.sample
 !.env.example

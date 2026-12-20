@@ -80,7 +80,6 @@ def test_cli_failure_and_success_from_other_directory(tmp_path):
         "README.md",
         "docs/README.md",
         "docs/reproducibility.md",
-        "AGENTS.md",
         "CONTRIBUTING.md",
         "THIRD_PARTY_NOTICES.md",
         "SECURITY.md",

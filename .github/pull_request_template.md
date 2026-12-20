@@ -1,41 +1,22 @@
-## Purpose
+## Summary
 
-What problem does this solve, and what behavior should the reviewer expect?
-Link an existing issue if applicable; do not invent one.
+Describe the motivation, scope, and expected behavior of this change.
+Link related issues if applicable.
 
-## Scope and compatibility
+## Compatibility & Scope
 
 - Affected components:
-- Config/API/checkpoint/data compatibility and migration:
-- Experiment or dependency changes (or none):
-- Responsible module and affected representation/forecast/action/evaluation/deployment paths:
+- Config / API / checkpoint compatibility impact (or none):
+- Dependency changes (or none):
 
 ## Validation
 
-List exact commands, environment and passed/failed/skipped results. Identify
-unexecuted tests and why. For a bug, describe the reproducer/regression test.
-
-For research changes, include the hypothesis/baseline, source and config identity,
-data split/teacher provenance, tested hardware, resource use and result limitations.
-State whether the workflow is exploratory, validated for a stated setup, or proposed
-for maintenance. Do not infer closed-loop success from offline loss improvements.
-
-## Risks and review focus
-
-Describe remaining risks and any rollout/rollback considerations. Highlight
-numerical, distributed, data-leakage or deployment changes when applicable.
+List the commands run and their results (e.g., `make check`, `make check-release`, `make test-g1`).
 
 ## Checklist
 
-- [ ] Change is scoped; unrelated user edits are preserved.
-- [ ] Relevant tests and negative/error cases are covered.
-- [ ] Documentation and versioned contracts match the final behavior.
-- [ ] No credentials, private data or unreviewed artifacts are included.
-- [ ] Applicable upstream attribution is preserved.
-
-## Authorship and review status
-
-- AI assistance: state whether used and its scope.
-- Human review: pending unless an actual human reviewer has reviewed this change.
-
-Completing this template does not constitute review approval or release permission.
+- [ ] Changes are focused and scoped to the issue/feature.
+- [ ] Relevant tests are added or updated and pass locally.
+- [ ] Documentation matches the updated behavior.
+- [ ] No credentials, private data, or large binary artifacts are committed.
+- [ ] Upstream licenses and attribution are preserved.
