@@ -32,6 +32,7 @@ test-cpu:
 		tests/predictive_world/test_latent_transition.py \
 		tests/predictive_world/test_checkpoint.py \
 		tests/predictive_world/test_dual_response_objective.py \
+		tests/predictive_world/test_duort_runtime.py \
 		tests/predictive_world/test_engine.py
 
 test-mainline:
